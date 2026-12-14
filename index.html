@@ -92,15 +92,6 @@ body{transition:background-color .8s ease,color .8s ease}
 .films .ft.on[data-f="int"] .ic{animation:spin 4s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .films.daydream{filter:blur(3px);transform:translateY(-8px);opacity:.55}
-.bike{position:fixed;left:0;z-index:45;font-size:34px;line-height:1;pointer-events:none}
-.dancers{display:flex;justify-content:center;gap:6px;font-size:30px;line-height:1;padding:10px 0 6px;pointer-events:none;animation:fadein .6s ease both;transition:opacity .8s ease}
-.jazz{display:block;opacity:0;animation:rise .5s ease-out .7s forwards;transition:opacity .8s ease}
-.jazz.out{opacity:0!important;animation:none}
-.dancers.out{opacity:0}
-.dancers span{display:inline-block;animation:sway .9s ease-in-out infinite alternate}
-.dancers span:last-child{animation-delay:-.45s}
-@keyframes sway{from{transform:rotate(-10deg) translateY(0)}to{transform:rotate(10deg) translateY(-6px)}}
-@media (prefers-reduced-motion:reduce){.dancers span{animation:none}}
 .fx{min-height:1.5em;font-size:12px;line-height:1.5;margin:0;font-variant-numeric:tabular-nums}
 :root.lala{--bg:#2A1F4D;--ink:#F4EEFF;--muted:#B9A8E0;--line:#4A3B78;--key:#F6B8D6}
 .star{position:fixed;z-index:20;width:2px;height:2px;border-radius:50%;background:#fff;pointer-events:none;opacity:0;animation:twinkle 1.6s ease-in-out infinite alternate}
@@ -352,7 +343,7 @@ body.intro .in{opacity:0;transform:translateY(6px)}
     o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.05);
   }
   function stopAll(){
-    runId++;clearInterval(ivInt);ivInt=null;clearTimeout(mittyT);
+    clearInterval(ivInt);ivInt=null;clearTimeout(mittyT);
     fbtn.forEach(function(b){b.classList.remove('on');});
     films.classList.remove('daydream');
   }
@@ -366,56 +357,25 @@ body.intro .in{opacity:0;transform:translateY(6px)}
     if(d)return d+(d===1?' día':' días')+' y '+h+(h===1?' hora':' horas');
     return h+(h===1?' hora':' horas');
   }
-  // Interstellar: la estantería de Murph tiembla y llega un mensaje en morse
-  var runId=0;
-  function interstellar(){
-    var run=++runId;fx.textContent='';
-    var lis=films.querySelectorAll('li');
-    if(!reduce&&document.body.animate){
-      document.querySelector('main').animate([{transform:'none'},{transform:'translate(-2px,1px)'},{transform:'translate(2px,-1px)'},{transform:'translate(-1px,-1px)'},{transform:'translate(1px,1px)'},{transform:'none'}],{duration:500,iterations:2});
-      lis.forEach(function(li,i){li.animate([{transform:'none'},{transform:'translateY('+(4+i*3)+'px) rotate('+((i%2?1:-1)*2)+'deg)',offset:.4},{transform:'none'}],{duration:900,delay:120*i,easing:'cubic-bezier(.3,1.4,.5,1)'});});
-    }
-    var code='... - .- -.--',t=reduce?0:1100,out='';
-    code.split('').forEach(function(c){
-      var d=c==='.'?110:c==='-'?330:0;
-      setTimeout(function(){
-        if(run!==runId)return;
-        out+=c===' '?'  ':c==='.'?'·':'—';fx.textContent=out;
-        if(d)tone(660,0,d/1000,.05,'sine');
-      },t);
-      t+=(c===' '?260:d+140);
-    });
-    setTimeout(function(){if(run===runId)fx.textContent=out+'   →   stay.';},t+500);
+  function interstellar(b){
+    var tick=0;
+    function paint(){var s=(Date.now()-t0)/1000;fx.textContent='llevas '+fmt(s)+' aquí. en la Tierra han pasado '+earth(s)+'.';}
+    paint();
+    ivInt=setInterval(function(){paint();tone(tick++%2?1500:1900,0,.035,.018,'square');},1000);
   }
   function mitty(){
     fx.textContent='';
     films.classList.add('daydream');
-    if(!reduce){
-      var r=films.getBoundingClientRect(),bk=document.createElement('span');
-      bk.className='bike';bk.textContent='🚴‍♂️';bk.setAttribute('aria-hidden','true');
-      bk.style.top=(r.top+r.height/2-20)+'px';
-      document.body.appendChild(bk);
-      var w=window.innerWidth;
-      bk.animate([{transform:'translateX(-60px) scaleX(-1)'},{transform:'translateX('+(w*0.5)+'px) translateY(-4px) scaleX(-1)',offset:.5},{transform:'translateX('+(w+60)+'px) scaleX(-1)'}],{duration:2200,easing:'linear'}).onfinish=function(){bk.remove();};
-    }
-    mittyT=setTimeout(function(){films.classList.remove('daydream');fx.textContent='perdona, me he ido un momento.';},reduce?0:2200);
+    mittyT=setTimeout(function(){films.classList.remove('daydream');fx.textContent='perdona, me he ido un momento.';},reduce?0:1600);
   }
   function lala(){
+    fx.textContent='city of stars.';
     var root=document.documentElement;if(root.classList.contains('lala'))return;root.classList.add('lala');
-    fx.textContent='';
-    // ii–V–I de jazz suave
-    [[146.8,174.6,220,261.6,329.6],[98,174.6,246.9,329.6,415.3],[130.8,164.8,246.9,293.7,392]].forEach(function(ch,k){
-      ch.forEach(function(f,i){tone(f,k*.9+i*.03,k===2?2.6:1,.045,'triangle');});
-    });
-    var dz=document.createElement('span');
-    dz.className='dancers';dz.setAttribute('aria-hidden','true');
-    dz.innerHTML='<span>💃</span><span>🕺</span>';
-    fx.appendChild(dz);
-    var q=document.createElement('span');q.className='jazz';q.textContent='—do you like jazz?';fx.appendChild(q);
+    [261.6,329.6,392,493.9,587.3].forEach(function(f,i){tone(f,i*.06,2.6,.06,'triangle');tone(f*2,i*.06,1.2,.012,'sine');});
     var stars=[];
     for(var i=0;i<45;i++){var st=document.createElement('span');st.className='star';var z=1+Math.random()*2;st.style.cssText='left:'+(Math.random()*100)+'vw;top:'+(Math.random()*100)+'vh;width:'+z+'px;height:'+z+'px;animation-delay:'+(Math.random()*1.6)+'s';document.body.appendChild(st);stars.push(st);}
     clearTimeout(lalaT);
-    lalaT=setTimeout(function(){root.classList.remove('lala');dz.classList.add('out');q.classList.add('out');setTimeout(function(){if(dz.parentNode===fx)fx.textContent='';},800);stars.forEach(function(st){st.classList.add('out');setTimeout(function(){st.remove();},900);});},6000);
+    lalaT=setTimeout(function(){root.classList.remove('lala');stars.forEach(function(st){st.classList.add('out');setTimeout(function(){st.remove();},900);});},6000);
   }
   fbtn.forEach(function(b){
     b.addEventListener('click',function(){
