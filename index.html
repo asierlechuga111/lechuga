@@ -78,6 +78,27 @@ body{transition:background-color .8s ease,color .8s ease}
 .mail code{font:500 13px var(--mono);user-select:all;border-bottom:1px solid var(--key)}
 .copy{font:500 12px var(--mono);background:none;border:1px solid var(--ink);color:var(--ink);border-radius:100px;padding:5px 12px;cursor:pointer}
 
+/* Pelis interactivas */
+.hint{font-size:11.5px;margin-top:-4px!important}
+.films{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;width:100%;transition:filter .5s ease,transform .5s ease,opacity .5s ease}
+.films li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.films .ft{display:flex;align-items:center;gap:8px;flex:1;min-width:0;padding:8px 2px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.films .nm{text-decoration:underline dotted;text-decoration-color:var(--muted);text-underline-offset:4px}
+.films .ft:hover .nm,.films .ft.on .nm{color:var(--key);text-decoration-color:var(--key)}
+.films a{flex:none;padding:8px 2px;color:var(--muted);text-decoration:none;white-space:nowrap}
+.films a:hover{color:var(--key)}
+.films .ic{display:inline-block;font-size:14px;line-height:1}
+.films .ic.hop{animation:boing .45s ease}
+.films .ft.on[data-f="int"] .ic{animation:spin 4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.films.daydream{filter:blur(3px);transform:translateY(-8px);opacity:.55}
+.fx{min-height:1.5em;font-size:12px;line-height:1.5;margin:0;font-variant-numeric:tabular-nums}
+:root.lala{--bg:#2A1F4D;--ink:#F4EEFF;--muted:#B9A8E0;--line:#4A3B78;--key:#F6B8D6}
+.star{position:fixed;z-index:20;width:2px;height:2px;border-radius:50%;background:#fff;pointer-events:none;opacity:0;animation:twinkle 1.6s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.1}to{opacity:.9}}
+.star.out{transition:opacity .8s ease;animation:none;opacity:0!important}
+@media (prefers-reduced-motion:reduce){.films .ic.hop,.films .ft.on[data-f="int"] .ic,.star{animation:none}.star{opacity:.7}.films{transition:none}}
+
 .quote{margin:64px 0 0;font-weight:600;font-size:clamp(20px,6vw,24px);line-height:1.2;letter-spacing:-.01em;text-wrap:balance}
 .quote span{color:var(--key)}
 .quote{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -144,11 +165,13 @@ body.intro .in{opacity:0;transform:translateY(6px)}
       <button class="row" aria-expanded="false" aria-controls="p3"><span class="lbl">mis 3 pelis</span><span class="sign" aria-hidden="true">+</span></button>
       <div class="drop" id="p3"><div><div class="panel">
         <p class="mut"><q>La mejor manera de conocer a alguien es saber cuáles son sus 3 películas favoritas.</q></p>
-        <ul class="links">
-          <li><a href="https://www.youtube.com/watch?v=zSWdZVtXT7E" target="_blank" rel="noopener"><span>1. Interstellar</span><span>tráiler ↗</span></a></li>
-          <li><a href="https://www.youtube.com/watch?v=qJLh23QBvd4" target="_blank" rel="noopener"><span>2. La vida secreta de Walter Mitty</span><span>tráiler ↗</span></a></li>
-          <li><a href="https://www.youtube.com/watch?v=0pdqf4P9MB8" target="_blank" rel="noopener"><span>3. La La Land</span><span>tráiler ↗</span></a></li>
+        <p class="mut hint">(tócalas. pasan cosas.)</p>
+        <ul class="films" id="films">
+          <li><button type="button" class="ft" data-f="int"><span class="ic" aria-hidden="true">🪐</span><span class="nm">1. Interstellar</span></button><a href="https://www.youtube.com/watch?v=zSWdZVtXT7E" target="_blank" rel="noopener" aria-label="Tráiler de Interstellar">tráiler ↗</a></li>
+          <li><button type="button" class="ft" data-f="mitty"><span class="ic" aria-hidden="true">📷</span><span class="nm">2. La vida secreta de Walter Mitty</span></button><a href="https://www.youtube.com/watch?v=qJLh23QBvd4" target="_blank" rel="noopener" aria-label="Tráiler de La vida secreta de Walter Mitty">tráiler ↗</a></li>
+          <li><button type="button" class="ft" data-f="lala"><span class="ic" aria-hidden="true">🎹</span><span class="nm">3. La La Land</span></button><a href="https://www.youtube.com/watch?v=0pdqf4P9MB8" target="_blank" rel="noopener" aria-label="Tráiler de La La Land">tráiler ↗</a></li>
         </ul>
+        <p class="fx mut" id="fx" aria-live="polite"></p>
       </div></div></div>
     </li>
     <li class="in">
@@ -226,7 +249,7 @@ body.intro .in{opacity:0;transform:translateY(6px)}
     p.addEventListener('click',function(){
       var open=p.getAttribute('aria-expanded')==='true';
       rows.forEach(function(o){o.setAttribute('aria-expanded','false');document.getElementById(o.getAttribute('aria-controls')).classList.remove('on');});
-      if(!open){p.setAttribute('aria-expanded','true');document.getElementById(p.getAttribute('aria-controls')).classList.add('on');}
+      if(!open){p.setAttribute('aria-expanded','true');document.getElementById(p.getAttribute('aria-controls')).classList.add('on');if(p.getAttribute('aria-controls')==='p3')hopFilms();}
     });
   });
 
@@ -305,6 +328,64 @@ body.intro .in{opacity:0;transform:translateY(6px)}
   }
   q.addEventListener('click',swap);
   q.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();swap();}});
+
+  // Pelis: cada una hace algo al tocarla
+  var films=document.getElementById('films'),fx=document.getElementById('fx'),fbtn=films.querySelectorAll('.ft');
+  var t0=Date.now(),ivInt=null,ac=null,lalaT=null,mittyT=null;
+  function hopFilms(){
+    if(reduce)return;
+    films.querySelectorAll('.ic').forEach(function(ic,i){setTimeout(function(){ic.classList.remove('hop');void ic.offsetWidth;ic.classList.add('hop');},350+i*180);});
+  }
+  function audio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac;}catch(e){return null;}}
+  function tone(freq,start,dur,vol,type){
+    var a=audio();if(!a)return;var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+start;
+    o.type=type||'sine';o.frequency.value=freq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.05);
+  }
+  function stopAll(){
+    clearInterval(ivInt);ivInt=null;clearTimeout(mittyT);
+    fbtn.forEach(function(b){b.classList.remove('on');});
+    films.classList.remove('daydream');
+  }
+  function fmt(sec){
+    sec=Math.floor(sec);var m=Math.floor(sec/60),s=sec%60;
+    return m?(m+' min '+s+' s'):(s+' s');
+  }
+  function earth(sec){
+    var e=sec*61362,y=Math.floor(e/31557600),d=Math.floor((e%31557600)/86400),h=Math.floor((e%86400)/3600);
+    if(y)return y+(y===1?' año':' años')+' y '+d+(d===1?' día':' días');
+    if(d)return d+(d===1?' día':' días')+' y '+h+(h===1?' hora':' horas');
+    return h+(h===1?' hora':' horas');
+  }
+  function interstellar(b){
+    var tick=0;
+    function paint(){var s=(Date.now()-t0)/1000;fx.textContent='llevas '+fmt(s)+' aquí. en la Tierra han pasado '+earth(s)+'.';}
+    paint();
+    ivInt=setInterval(function(){paint();tone(tick++%2?1500:1900,0,.035,.018,'square');},1000);
+  }
+  function mitty(){
+    fx.textContent='';
+    films.classList.add('daydream');
+    mittyT=setTimeout(function(){films.classList.remove('daydream');fx.textContent='perdona, me he ido un momento.';},reduce?0:1600);
+  }
+  function lala(){
+    fx.textContent='city of stars.';
+    var root=document.documentElement;if(root.classList.contains('lala'))return;root.classList.add('lala');
+    [261.6,329.6,392,493.9,587.3].forEach(function(f,i){tone(f,i*.06,2.6,.06,'triangle');tone(f*2,i*.06,1.2,.012,'sine');});
+    var stars=[];
+    for(var i=0;i<45;i++){var st=document.createElement('span');st.className='star';var z=1+Math.random()*2;st.style.cssText='left:'+(Math.random()*100)+'vw;top:'+(Math.random()*100)+'vh;width:'+z+'px;height:'+z+'px;animation-delay:'+(Math.random()*1.6)+'s';document.body.appendChild(st);stars.push(st);}
+    clearTimeout(lalaT);
+    lalaT=setTimeout(function(){root.classList.remove('lala');stars.forEach(function(st){st.classList.add('out');setTimeout(function(){st.remove();},900);});},6000);
+  }
+  fbtn.forEach(function(b){
+    b.addEventListener('click',function(){
+      var was=b.classList.contains('on');stopAll();
+      if(was&&b.dataset.f==='int'){fx.textContent='';return;}
+      b.classList.add('on');
+      var ic=b.querySelector('.ic');if(!reduce){ic.classList.remove('hop');void ic.offsetWidth;ic.classList.add('hop');}
+      if(b.dataset.f==='int')interstellar(b);else if(b.dataset.f==='mitty')mitty();else lala();
+    });
+  });
 
   var of=document.querySelector('.of'),ofm=document.getElementById('ofmsg');
   of.addEventListener('click',function(){var o=!ofm.hidden;ofm.hidden=o;of.setAttribute('aria-expanded',String(!o));});
