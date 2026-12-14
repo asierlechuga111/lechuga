@@ -92,6 +92,7 @@ body{transition:background-color .8s ease,color .8s ease}
 .films .ft.on[data-f="int"] .ic{animation:spin 4s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .films.daydream{filter:blur(3px);transform:translateY(-8px);opacity:.55}
+.bike{position:fixed;left:0;z-index:45;font-size:34px;line-height:1;pointer-events:none}
 .fx{min-height:1.5em;font-size:12px;line-height:1.5;margin:0;font-variant-numeric:tabular-nums}
 :root.lala{--bg:#2A1F4D;--ink:#F4EEFF;--muted:#B9A8E0;--line:#4A3B78;--key:#F6B8D6}
 .star{position:fixed;z-index:20;width:2px;height:2px;border-radius:50%;background:#fff;pointer-events:none;opacity:0;animation:twinkle 1.6s ease-in-out infinite alternate}
@@ -366,7 +367,15 @@ body.intro .in{opacity:0;transform:translateY(6px)}
   function mitty(){
     fx.textContent='';
     films.classList.add('daydream');
-    mittyT=setTimeout(function(){films.classList.remove('daydream');fx.textContent='perdona, me he ido un momento.';},reduce?0:1600);
+    if(!reduce){
+      var r=films.getBoundingClientRect(),bk=document.createElement('span');
+      bk.className='bike';bk.textContent='🚴‍♂️';bk.setAttribute('aria-hidden','true');
+      bk.style.top=(r.top+r.height/2-20)+'px';
+      document.body.appendChild(bk);
+      var w=window.innerWidth;
+      bk.animate([{transform:'translateX(-60px) scaleX(-1)'},{transform:'translateX('+(w*0.5)+'px) translateY(-4px) scaleX(-1)',offset:.5},{transform:'translateX('+(w+60)+'px) scaleX(-1)'}],{duration:2200,easing:'linear'}).onfinish=function(){bk.remove();};
+    }
+    mittyT=setTimeout(function(){films.classList.remove('daydream');fx.textContent='perdona, me he ido un momento.';},reduce?0:2200);
   }
   function lala(){
     fx.textContent='city of stars.';
