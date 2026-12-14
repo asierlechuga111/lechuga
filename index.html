@@ -93,7 +93,9 @@ body{transition:background-color .8s ease,color .8s ease}
 @keyframes spin{to{transform:rotate(360deg)}}
 .films.daydream{filter:blur(3px);transform:translateY(-8px);opacity:.55}
 .bike{position:fixed;left:0;z-index:45;font-size:34px;line-height:1;pointer-events:none}
-.dancers{position:fixed;left:50%;transform:translateX(-50%);z-index:45;display:flex;gap:6px;font-size:34px;line-height:1;pointer-events:none;animation:fadein .6s ease both;transition:opacity .8s ease}
+.dancers{display:flex;justify-content:center;gap:6px;font-size:30px;line-height:1;padding:10px 0 6px;pointer-events:none;animation:fadein .6s ease both;transition:opacity .8s ease}
+.jazz{display:block;opacity:0;animation:rise .5s ease-out .7s forwards;transition:opacity .8s ease}
+.jazz.out{opacity:0!important;animation:none}
 .dancers.out{opacity:0}
 .dancers span{display:inline-block;animation:sway .9s ease-in-out infinite alternate}
 .dancers span:last-child{animation-delay:-.45s}
@@ -401,20 +403,19 @@ body.intro .in{opacity:0;transform:translateY(6px)}
   function lala(){
     var root=document.documentElement;if(root.classList.contains('lala'))return;root.classList.add('lala');
     fx.textContent='';
-    setTimeout(function(){fx.textContent='—do you like jazz?';},reduce?0:700);
     // ii–V–I de jazz suave
     [[146.8,174.6,220,261.6,329.6],[98,174.6,246.9,329.6,415.3],[130.8,164.8,246.9,293.7,392]].forEach(function(ch,k){
       ch.forEach(function(f,i){tone(f,k*.9+i*.03,k===2?2.6:1,.045,'triangle');});
     });
-    var r=films.getBoundingClientRect(),dz=document.createElement('span');
+    var dz=document.createElement('span');
     dz.className='dancers';dz.setAttribute('aria-hidden','true');
     dz.innerHTML='<span>💃</span><span>🕺</span>';
-    dz.style.top=(r.bottom+34)+'px';
-    document.body.appendChild(dz);
+    fx.appendChild(dz);
+    var q=document.createElement('span');q.className='jazz';q.textContent='—do you like jazz?';fx.appendChild(q);
     var stars=[];
     for(var i=0;i<45;i++){var st=document.createElement('span');st.className='star';var z=1+Math.random()*2;st.style.cssText='left:'+(Math.random()*100)+'vw;top:'+(Math.random()*100)+'vh;width:'+z+'px;height:'+z+'px;animation-delay:'+(Math.random()*1.6)+'s';document.body.appendChild(st);stars.push(st);}
     clearTimeout(lalaT);
-    lalaT=setTimeout(function(){root.classList.remove('lala');dz.classList.add('out');setTimeout(function(){dz.remove();},800);stars.forEach(function(st){st.classList.add('out');setTimeout(function(){st.remove();},900);});},6000);
+    lalaT=setTimeout(function(){root.classList.remove('lala');dz.classList.add('out');q.classList.add('out');setTimeout(function(){if(dz.parentNode===fx)fx.textContent='';},800);stars.forEach(function(st){st.classList.add('out');setTimeout(function(){st.remove();},900);});},6000);
   }
   fbtn.forEach(function(b){
     b.addEventListener('click',function(){
